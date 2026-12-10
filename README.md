@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: Contributors to OpenLEADR
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
 ![Test Suite](https://github.com/OpenLEADR/openleadr-python/workflows/Test%20Suite/badge.svg)
  [![Test Coverage](https://openleadr.org/coverage/badge.svg)](https://openleadr.org/coverage)
  ![PyPI Downloads](https://img.shields.io/pypi/dm/openleadr?color=lightblue&label=PyPI%20Downloads)
@@ -96,7 +102,6 @@ Then create virtual environment and install dependencies:
 ```bash
 git clone https://github.com/openleadr/openleadr-python
 cd openleadr-python
-uv venv --python 3.12
 uv sync --group dev
 ```
 
@@ -104,6 +109,31 @@ To run the test suite, you can use the following command:
 
 ```bash
 uv run pytest -v test/
+```
+
+To lint the code with `flake8`:
+
+```bash
+uv run flake8 openleadr/ --count --select=E9,F63,F7,F82 --show-source --statistics
+```
+
+We also run [zizmor](https://github.com/zizmorcore/zizmor) in CI to statically
+audit our GitHub Actions workflows for security issues (e.g. injection risks,
+overly broad permissions, unpinned actions). You can run it locally without
+installing it, using `uvx`:
+
+```bash
+uvx zizmor .
+```
+
+Some findings can be fixed automatically:
+
+```bash
+# Apply only safe fixes
+uvx zizmor --fix .
+
+# Apply all fixes, including unsafe ones (review the diff afterwards)
+uvx zizmor --fix=all .
 ```
 
 ## Contributing Documentation
