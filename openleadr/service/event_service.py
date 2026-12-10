@@ -43,7 +43,7 @@ class EventService(VTNService):
             if ven_id in self.events and self.events[ven_id]:
                 # Work on a copy: for a single event, order_events returns the list it was given, and
                 # popping the completed events from self.events below would also empty this list.
-                events = utils.order_events(list(self.events[ven_id]))
+                events = utils.order_events(self.events[ven_id].copy())
                 for event in events:
                     event_status = utils.getmember(event, 'event_descriptor.event_status')
                     # Pop the event from the events so that this is the last time it is communicated
