@@ -331,7 +331,7 @@ def timedeltaformat(value):
     """
     if not isinstance(value, timedelta):
         return value
-    if value.total_seconds() < 1:
+    if 0 <= value.total_seconds() < 1:
         return "PT0S"
     days = value.days
     hours, seconds = divmod(value.seconds, 3600)
