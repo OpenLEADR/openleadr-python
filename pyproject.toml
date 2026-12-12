@@ -1,10 +1,20 @@
+# SPDX-FileCopyrightText: Contributors to OpenLEADR
+#
+# SPDX-License-Identifier: Apache-2.0
+
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "openleadr/_version.py"
 
 [project]
 name = "openleadr"
-version = "0.5.34"
+dynamic = ["version"]
 description = "Python3 library for building OpenADR Clients (VENs) and Servers (VTNs)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -30,11 +40,11 @@ dev = [
     "flake8",
     "pytest",
     "pytest-asyncio",
+    "reuse>=5.1.1",
     "sphinx",
     "sphinxcontrib-apidoc",
     "termcolor",
 ]
 
-[tool.setuptools]
-include-package-data = true
-packages = ["openleadr", "openleadr.service"]
+[tool.hatch.build.targets.wheel]
+packages = ["openleadr"]
