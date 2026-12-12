@@ -23,6 +23,9 @@ on:
   schedule:
     - cron: '45 11 * * 4'
 
+permissions:
+  contents: read
+
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
