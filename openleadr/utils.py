@@ -630,8 +630,12 @@ def determine_event_status(active_period):
         return 'completed'
     if now >= active_period_start:
         return 'active'
-    if getmember(active_period, 'ramp_up_period', missing=None) is not None:
-        ramp_up_start = active_period_start - getmember(active_period, 'ramp_up_period')
+    ramp_up_period = getmember(active_period, 'ramp_up_period', missing=None)
+    if ramp_up_period is None:
+        # An active period parsed from an incoming message names this 'ramp_up'
+        ramp_up_period = getmember(active_period, 'ramp_up', missing=None)
+    if ramp_up_period is not None:
+        ramp_up_start = active_period_start - ramp_up_period
         if now >= ramp_up_start:
             return 'near'
     return 'far'
