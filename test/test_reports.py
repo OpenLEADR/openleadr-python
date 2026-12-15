@@ -14,8 +14,6 @@ import time
 
 from openleadr.messaging import create_message
 
-loop = asyncio.get_event_loop()
-loop.set_debug(True)
 
 enable_default_logging()
 

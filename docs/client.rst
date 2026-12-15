@@ -47,7 +47,8 @@ A straightforward example of an OpenADR VEN, which has one report and an event h
     client.add_handler('on_event', handle_event)
 
     # Run the client in the Python AsyncIO Event Loop
-    loop = asyncio.get_event_loop()
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
     loop.create_task(client.run())
     loop.run_forever()
 
