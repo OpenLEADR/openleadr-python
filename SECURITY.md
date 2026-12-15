@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Project Maintenance Status
 
-> openleadr-python is currently in minimal maintenance mode. No active feature development is taking place, and only critical fixes are handled by the maintainers. Pull requests are welcome, but they are reviewed and merged on a best-effort basis, so responses may be slow and merging is not guaranteed.
+`openleadr-python` is currently in **minimal maintenance mode**. No active feature development is taking place, and only critical fixes are handled by the maintainers. Pull requests are welcome, but they are reviewed and merged on a best-effort basis, so responses may be slow and merging is not guaranteed.
 
 For the actively developed and supported OpenLEADR implementation, please see [OpenLEADR/openleadr-rs](https://github.com/OpenLEADR/openleadr-rs).
 

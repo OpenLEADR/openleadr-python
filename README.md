@@ -55,7 +55,7 @@ The following is an overview of OpenADR 2.0b features that are implemented in Op
 
 ## Contributing
 
-> openleadr-python is currently in minimal maintenance mode. No active feature development is taking place, and only critical fixes are handled by the maintainers. Pull requests are welcome, but they are reviewed and merged on a best-effort basis, so responses may be slow and merging is not guaranteed.
+- `openleadr-python` is currently in **minimal maintenance mode**. No active feature development is taking place, and only critical fixes are handled by the maintainers. Pull requests are welcome, but they are reviewed and merged on a best-effort basis, so responses may be slow and merging is not guaranteed.
 
 If you'd like to help make OpenLEADR better, you can do so in the following ways:
 
