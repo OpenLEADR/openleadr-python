@@ -46,7 +46,7 @@ Library Installation
 
    $ pip install openleadr
 
-OpenLEADR is compatible with Python 3.7 and higher.
+OpenLEADR requires Python 3.10 or higher. The test suite runs on Python 3.10 through 3.13.
 
 Getting Started
 ===============
