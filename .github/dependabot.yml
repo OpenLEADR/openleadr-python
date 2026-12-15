@@ -4,18 +4,18 @@
 
 version: 2
 
+# Maintenance mode: security updates only.
+# open-pull-requests-limit: 0 disables version-update PRs; security PRs come
+# from the repository's "Dependabot security updates" setting.
 updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 0
     cooldown:
       default-days: 7
     groups:
-      production-dependencies:
-        dependency-type: "production"
-      dev-dependencies:
-        dependency-type: "development"
       uv-security:
         applies-to: "security-updates"
         patterns:
@@ -25,12 +25,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 0
     cooldown:
       default-days: 7
     groups:
-      github-actions:
-        patterns:
-          - "*"
       github-actions-security:
         applies-to: "security-updates"
         patterns:
