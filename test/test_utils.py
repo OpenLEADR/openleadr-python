@@ -250,6 +250,21 @@ def test_parse_duration():
         utils.parse_duration("Hello")
     assert str(err.value) == f"The duration 'Hello' did not match the requested format"
 
+
+@pytest.mark.parametrize("value, expected", [
+    (timedelta(0), "PT0S"),
+    (timedelta(milliseconds=500), "PT0S"),
+    (timedelta(seconds=1), "PT1S"),
+    (timedelta(days=1, hours=2, minutes=3, seconds=4), "P1DT2H3M4S"),
+])
+def test_timedeltaformat(value, expected):
+    assert utils.timedeltaformat(value) == expected
+
+
+def test_timedeltaformat_negative_is_not_zero():
+    assert utils.timedeltaformat(timedelta(minutes=-5)) != "PT0S"
+
+
 def test_parse_datetime():
     assert utils.parse_datetime("2020-12-15T11:29:34Z") == datetime(2020, 12, 15, 11, 29, 34, tzinfo=timezone.utc)
     assert utils.parse_datetime("2020-12-15T11:29:34.123456Z") == datetime(2020, 12, 15, 11, 29, 34, 123456, tzinfo=timezone.utc)
