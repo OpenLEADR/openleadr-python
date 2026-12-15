@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from openleadr import utils, objects
+from openleadr import messaging, utils, objects
 from dataclasses import dataclass, asdict
 import pytest
 from datetime import datetime, timezone, timedelta
@@ -74,6 +74,30 @@ def test_determine_event_status_far_with_ramp_up():
                      'duration': timedelta(seconds=5),
                      'ramp_up_period': timedelta(seconds=5)}
     assert utils.determine_event_status(active_period) == 'far'
+
+def test_determine_event_status_near_for_received_event():
+    now = datetime.now(timezone.utc)
+    event = objects.Event(event_descriptor=objects.EventDescriptor(event_id='event001',
+                                                                   modification_number=0,
+                                                                   event_status='far',
+                                                                   market_context='http://marketcontext01'),
+                          event_signals=[objects.EventSignal(signal_id='signal001',
+                                                             signal_type='level',
+                                                             signal_name='simple',
+                                                             intervals=[objects.Interval(dtstart=now + timedelta(minutes=3),
+                                                                                         duration=timedelta(minutes=10),
+                                                                                         signal_payload=1)])],
+                          targets=[objects.Target(ven_id='ven123')],
+                          active_period=objects.ActivePeriod(dtstart=now + timedelta(minutes=3),
+                                                             duration=timedelta(minutes=10),
+                                                             ramp_up_period=timedelta(minutes=5)))
+    message = messaging.create_message('oadrDistributeEvent',
+                                       request_id=utils.generate_id(),
+                                       response={'request_id': 123, 'response_code': 200, 'response_description': 'OK'},
+                                       events=[event],
+                                       vtn_id='myvtn')
+    message_type, payload = messaging.parse_message(message)
+    assert utils.determine_event_status(payload['events'][0]['active_period']) == 'near'
 
 def test_get_active_period_from_intervals():
     now = datetime.now(timezone.utc)
