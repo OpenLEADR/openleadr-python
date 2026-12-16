@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from openleadr import OpenADRClient, OpenADRServer, enable_default_logging, objects, utils
+from openleadr import OpenADRClient, OpenADRServer, enable_default_logging, messaging, objects, utils
 from openleadr.service.event_service import EventService
 import pytest
 import asyncio
@@ -488,3 +488,57 @@ async def test_request_event_single_completed_event_through_the_client():
 
     await client.stop()
     await server.stop()
+
+@pytest.mark.asyncio
+async def test_add_event_keeps_active_period_options():
+    server = OpenADRServer(vtn_id='myvtn')
+    server.add_event(ven_id='ven123',
+                     signal_name='simple',
+                     signal_type='level',
+                     intervals=[{'dtstart': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1),
+                                 'duration': datetime.timedelta(minutes=10),
+                                 'signal_payload': 1}],
+                     notification_period=datetime.timedelta(minutes=10),
+                     ramp_up_period=datetime.timedelta(minutes=5),
+                     recovery_period=datetime.timedelta(minutes=2),
+                     response_required='never')
+
+    event = server.events['ven123'][0]
+    assert event.active_period.notification_period == datetime.timedelta(minutes=10)
+    assert event.active_period.ramp_up_period == datetime.timedelta(minutes=5)
+    assert event.active_period.recovery_period == datetime.timedelta(minutes=2)
+
+    message = messaging.create_message('oadrDistributeEvent',
+                                       request_id=utils.generate_id(),
+                                       response={'request_id': 123, 'response_code': 200, 'response_description': 'OK'},
+                                       events=[event],
+                                       vtn_id='myvtn')
+    message_type, payload = messaging.parse_message(message)
+    active_period = payload['events'][0]['active_period']
+    assert active_period['notification'] == datetime.timedelta(minutes=10)
+    assert active_period['ramp_up'] == datetime.timedelta(minutes=5)
+    assert active_period['recovery'] == datetime.timedelta(minutes=2)
+
+
+@pytest.mark.asyncio
+async def test_add_raw_event_keeps_given_active_period():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    server = OpenADRServer(vtn_id='myvtn')
+    event = {'event_descriptor': {'event_id': 'event001',
+                                  'modification_number': 0,
+                                  'market_context': 'http://marketcontext01'},
+             'event_signals': [{'signal_id': 'signal001',
+                                'signal_type': 'level',
+                                'signal_name': 'simple',
+                                'intervals': [{'dtstart': now,
+                                               'duration': datetime.timedelta(minutes=10),
+                                               'signal_payload': 1}]}],
+             'targets': [{'ven_id': 'ven123'}],
+             'active_period': {'dtstart': now,
+                               'duration': datetime.timedelta(minutes=10),
+                               'notification_period': datetime.timedelta(minutes=10)},
+             'response_required': 'never'}
+    server.add_raw_event(ven_id='ven123', event=event)
+
+    active_period = server.events['ven123'][0]['active_period']
+    assert active_period['notification_period'] == datetime.timedelta(minutes=10)
