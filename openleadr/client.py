@@ -1144,6 +1144,7 @@ class OpenADRClient:
     async def _on_event(self, message):
         events = message['events']
         invalid_vtn_id = False
+        response_codes = []
         try:
             if message['vtn_id'].islower():
                 logger.debug("The VTN ID in the message is lowercase. This is not allowed by the OpenADR standard.")
@@ -1154,6 +1155,16 @@ class OpenADRClient:
                 event_status = event['event_descriptor']['event_status']
                 modification_number = event['event_descriptor']['modification_number']
                 logger.info("The VEN received an event with event_id: %s, status: %s, modification_number: %s", event_id, event_status, modification_number) # change to debug
+                targets = event.get('targets') or []
+                if isinstance(targets, dict):
+                    targets = [targets]
+                target_ven_ids = [target.get('ven_id') for target in targets if isinstance(target, dict)]
+                if self.ven_id and target_ven_ids and all(target_ven_ids) and self.ven_id not in target_ven_ids:
+                    logger.warning("Received an event targeted at VEN ID(s) %s, but this client's VEN ID is %s. "
+                                   "Opting out of event %s.", target_ven_ids, self.ven_id, event_id)
+                    results.append('optOut')
+                    response_codes.append(enums.STATUS_CODES.TARGET_MISMATCH)
+                    continue
                 received_event = utils.find_by(self.received_events, 'event_descriptor.event_id', event_id)
                 if received_event:
                     if received_event['event_descriptor']['modification_number'] == modification_number:
@@ -1172,6 +1183,7 @@ class OpenADRClient:
                 if asyncio.iscoroutine(result):
                     result = await result
                 results.append(result)
+                response_codes.append(200)
                 if event_status in (enums.EVENT_STATUS.COMPLETED, enums.EVENT_STATUS.CANCELLED) \
                         and event_id in self.responded_events:
                     self.responded_events.pop(event_id)
@@ -1186,6 +1198,7 @@ class OpenADRClient:
             logger.error("Your on_event handler encountered an error. Will Opt Out of the event. "
                          f"The error was {err.__class__.__name__}: {str(err)}")
             results = ['optOut'] * len(events)
+            response_codes = [200] * len(events)
 
         # event_responses = [{'response_code': 200,
         #                     'response_description': 'OK',
@@ -1205,7 +1218,7 @@ class OpenADRClient:
                 else:
                     signals = event['event_signals']['event_signals']
                 j = 0
-                response_code = 200
+                response_code = response_codes[i] if i < len(response_codes) else 200
                 while (j < len(signals) and response_code == 200):
                     if not signals[j]['signal_name'] in enums.SIGNAL_NAME.values:
                         response_code = enums.STATUS_CODES.SIGNAL_NOT_SUPPORTED
